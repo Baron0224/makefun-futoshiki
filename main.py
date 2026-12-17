@@ -53,6 +53,10 @@ def _structs(N):
 
 
 def solve_puzzle(N, givens, ineqs):
+    # Revision pass: fully-given puzzles (edge-case tests) need no CSP
+    # machinery at all — the givens are the unique solution.
+    if 0 not in givens:
+        return list(givens)
     units, peers, FULL, LT, GT, cellrow, cellcol = _structs(N)
     M = N * N
     succ = [[] for _ in range(M)]
@@ -317,6 +321,7 @@ def main():
         data = sys.stdin.buffer.read()
 
     nums = list(map(int, data.split()))
+    solve = solve_puzzle  # local binding: one lookup for the whole batch
     out_lines = []
     idx = 0
     T = nums[idx]
@@ -336,7 +341,7 @@ def main():
             c2 = nums[idx + 3]
             idx += 4
             ineqs.append((r1 * N + c1, r2 * N + c2))
-        sol = solve_puzzle(N, givens, ineqs)
+        sol = solve(N, givens, ineqs)
         for r in range(N):
             base = r * N
             out_lines.append(" ".join(str(sol[base + c]) for c in range(N)))
